@@ -8,31 +8,9 @@ import {
 } from "../../../store/event-store/eventActions";
 import { useDispatch, useSelector } from "react-redux";
 import { IEvent } from "../../../store/event-store/IEvent";
+import { IEventFormData, IEventState } from "../interfaces";
 
-type TAddEventFormData = {
-  imageSrc: any | null;
-  eventName: string | null;
-  eventType: string | null;
-  dateTime: string | null;
-  registrationLink: string | null;
-  eventLink: string | null;
-  filteredTags: string[] | null;
-  description: string | null;
-};
-
-interface IAddEventState {
-  isFormNotValid: boolean;
-  imageSrc: any;
-  eventName: string | null;
-  eventType: string | null;
-  dateTime: string | null;
-  registrationLink: string | null;
-  eventLink: string | null;
-  filteredTags: string[] | null;
-  description: string | null;
-}
-
-let formData: TAddEventFormData = {
+let formData: IEventFormData = {
   imageSrc: null,
   eventName: null,
   eventType: null,
@@ -43,7 +21,8 @@ let formData: TAddEventFormData = {
   description: null,
 };
 
-const initialState: IAddEventState = {
+const initialState: IEventState = {
+  eventId: "",
   isFormNotValid: false,
   imageSrc: null,
   eventName: "",
@@ -170,6 +149,7 @@ const AddEvent: React.FC = () => {
         eventFormData.append("dateTime", dateTime as string);
         eventFormData.append("description", description as string);
         eventFormData.append("link", eventLink as string);
+        eventFormData.append("tags", JSON.stringify(filteredTags));
         eventFormData.append("registrationLink", registrationLink as string);
         eventFormData.append("eventType", eventType as string);
 
