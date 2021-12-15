@@ -11,9 +11,11 @@ import EventView from "../view";
 import AddEvent from "../add";
 import UpdateEvent from "../update";
 import DeleteEvent from "../delete";
+import { useNavigate } from "react-router-dom";
 
 const EventList: React.FC = () => {
   const dispatch = useDispatch();
+  const history = useNavigate();
   const HtmlToReactParser = require("html-to-react").Parser;
   const state = useSelector((state) => state.eventReducer);
   const events: IEvent[] = state.events;
@@ -263,6 +265,10 @@ const EventList: React.FC = () => {
       });
   };
 
+  const handleDeletedEventClick = (events: any) => {
+    history("/events/deleted");
+  };
+
   return (
     <div className="card">
       <div className="row">
@@ -319,7 +325,7 @@ const EventList: React.FC = () => {
             className={`btn btn-sm ${
               selectedTab === "Deleted" ? "btn-info" : "btn-light"
             } btn-rounded shadow-none`}
-            onClick={(e) => handleViewClick(e, "Deleted")}
+            onClick={(e) => handleDeletedEventClick(e)}
           >
             Deleted
           </button>
