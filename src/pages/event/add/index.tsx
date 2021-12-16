@@ -1,38 +1,15 @@
-import React, { EffectCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import ImageCanvas from "../../../components/image-canvas";
-import RichTextEditor, { ToolbarConfig } from "react-rte";
+import RichTextEditor from "react-rte";
 import { ToolBarConfig } from "../../../constants";
 import {
   createEvent,
   getEvents,
 } from "../../../store/event-store/eventActions";
 import { useDispatch, useSelector } from "react-redux";
-import { IEvent } from "../../../store/event-store/IEvent";
+import { IEventFormData, IEventState } from "../interfaces";
 
-type TAddEventFormData = {
-  imageSrc: any | null;
-  eventName: string | null;
-  eventType: string | null;
-  dateTime: string | null;
-  registrationLink: string | null;
-  eventLink: string | null;
-  filteredTags: string[] | null;
-  description: string | null;
-};
-
-interface IAddEventState {
-  isFormNotValid: boolean;
-  imageSrc: any;
-  eventName: string | null;
-  eventType: string | null;
-  dateTime: string | null;
-  registrationLink: string | null;
-  eventLink: string | null;
-  filteredTags: string[] | null;
-  description: string | null;
-}
-
-let formData: TAddEventFormData = {
+let formData: IEventFormData = {
   imageSrc: null,
   eventName: null,
   eventType: null,
@@ -43,7 +20,8 @@ let formData: TAddEventFormData = {
   description: null,
 };
 
-const initialState: IAddEventState = {
+const initialState: IEventState = {
+  eventId: "",
   isFormNotValid: false,
   imageSrc: null,
   eventName: "",
@@ -77,7 +55,7 @@ const AddEvent: React.FC = () => {
   useEffect(() => {
     dispatch(getEvents());
     closeModal();
-  }, [state.addEvent]);
+  }, [state.addEvent, dispatch]);
 
   const closeModal = () => {
     setState({ ...initialState });
@@ -123,8 +101,9 @@ const AddEvent: React.FC = () => {
       for (let tag of tags) {
         filterdTags.push(tag.trim());
       }
-
+      console.log(filterdTags);
       setState((prevState) => ({ ...prevState, filteredTags: filterdTags }));
+      console.log(filteredTags);
     }
   };
 
@@ -170,6 +149,7 @@ const AddEvent: React.FC = () => {
         eventFormData.append("dateTime", dateTime as string);
         eventFormData.append("description", description as string);
         eventFormData.append("link", eventLink as string);
+        filteredTags?.forEach((tag) => eventFormData.append("tags", tag));
         eventFormData.append("registrationLink", registrationLink as string);
         eventFormData.append("eventType", eventType as string);
 

@@ -1,26 +1,33 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  getEvents,
-  setViewEvent,
-} from "../../../store/event-store/eventActions";
+import { getEvents, setEventId } from "../../../store/event-store/eventActions";
 import { IEvent } from "../../../store/event-store/IEvent";
 import BootstrapTable from "react-bootstrap-table-next";
 import ToolkitProvider, { Search } from "react-bootstrap-table2-toolkit";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import { IModifiedBy } from "../../../store/interfaces";
-import { IEventView } from "../../../interfaces";
 import EventView from "../view";
 import AddEvent from "../add";
+import UpdateEvent from "../update";
+import DeleteEvent from "../delete";
+import { useNavigate } from "react-router-dom";
 
 const EventList: React.FC = () => {
   const dispatch = useDispatch();
+  const history = useNavigate();
+  const HtmlToReactParser = require("html-to-react").Parser;
   const state = useSelector((state) => state.eventReducer);
   const events: IEvent[] = state.events;
   const [selectedTypeEvents, setSelectedTypeEvents] =
     useState<IEvent[]>(events);
   const [selectedTab, setSelectedTab] = useState<string>("All");
+
+  const convertToPlain = (html: string) => {
+    const htmlToParser = new HtmlToReactParser();
+    const reactElement = htmlToParser.parse(html);
+    return reactElement;
+  };
 
   // Table confuguration
   const { SearchBar } = Search;
@@ -35,7 +42,7 @@ const EventList: React.FC = () => {
   // Fetch events information
   useEffect(() => {
     dispatch(getEvents());
-  }, [selectedTypeEvents]);
+  }, [selectedTypeEvents, dispatch]);
 
   // Table column configurations
   const tableColumnData = [
@@ -95,6 +102,7 @@ const EventList: React.FC = () => {
               <img
                 src={`${process.env.REACT_APP_STORAGE_BUCKET_URL}/${process.env.REACT_APP_STORAGE_BUCKET_NAME}/${lastModifiedUser.user.profileImage}`}
                 className="table-profile-img"
+                alt="updated-by-user"
               />
             </span>
             {`${lastModifiedUser.user.firstName} ${lastModifiedUser.user.lastName}`}
@@ -120,33 +128,25 @@ const EventList: React.FC = () => {
     return (
       <span className="dropdown show">
         <span className="dropdown">
-          <a
-            href="#"
-            className="btn shadow-none btn-sm"
-            data-mdb-toggle="dropdown"
-          >
+          <span className="btn shadow-none btn-sm" data-mdb-toggle="dropdown">
             <i className="fas fa-ellipsis-h"></i>
-          </a>
+          </span>
           <div className="dropdown-menu dropdown-menu-right">
-            <a
-              href="#"
+            <span
               className="dropdown-item"
-              onClick={(e) => handleSetViewEvent(row)}
+              onClick={(e) => handleSetViewEvent(row._id)}
             >
               <i className="far fa-eye" /> View
-            </a>
-            <a
+            </span>
+            <span
               className="dropdown-item"
-              href="/"
-              data-mdb-toggle="modal"
-              data-mdb-target="#update-exam"
+              onClick={(e) => handleSetUpdateEvent(row._id)}
             >
               <i className="far fa-edit" /> Edit
-            </a>
+            </span>
             <button
               className="dropdown-item"
-              data-mdb-toggle="modal"
-              data-mdb-target="#delete-exam"
+              onClick={(e) => handleSetDeleteEvent(row._id)}
             >
               <i className="far fa-trash-alt" /> Delete
             </button>
@@ -156,23 +156,19 @@ const EventList: React.FC = () => {
     );
   };
 
-  const handleSetViewEvent = (eventData: IEvent) => {
-    let viewEvent: IEventView = {
-      title: eventData.title,
-      description: eventData.description,
-      eventType: eventData.eventType,
-      dateTime: eventData.dateTime,
-      imageUrl: eventData.imageUrl,
-      link: eventData.link,
-      tags: eventData.tags,
-      createdBy: eventData.createdBy,
-      createdAt: eventData.createdAt as Date,
-      updatedBy: eventData.updatedBy,
-      updatedAt: eventData.updatedAt as Date,
-    };
-
-    dispatch(setViewEvent(viewEvent));
+  const handleSetViewEvent = (eventId: string) => {
+    dispatch(setEventId(eventId));
     $("#eventViewModal").modal("show");
+  };
+
+  const handleSetUpdateEvent = (eventId: string) => {
+    dispatch(setEventId(eventId));
+    $("#eventUpdateModal").modal("show");
+  };
+
+  const handleSetDeleteEvent = (eventId: string) => {
+    dispatch(setEventId(eventId));
+    $("#eventDeleteModal").modal("show");
   };
 
   const expandRow = {
@@ -207,35 +203,44 @@ const EventList: React.FC = () => {
             <img
               src={`${process.env.REACT_APP_STORAGE_BUCKET_URL}/${process.env.REACT_APP_STORAGE_BUCKET_NAME}/${row.imageUrl}`}
               className="event-flyer"
+              alt="event-flyer"
             />
           </div>
           <div className="col-md-9 col-sm-12">
-            <h6>
-              <span className="fas fa-align-left my-2" />
-              &nbsp; Description
-            </h6>
-            <p>{row.description}</p>
-
-            <h6>
+            <h6 className="row-header">
               <span className="fas fa-link" /> &nbsp; Event Link
             </h6>
-            <p>{row.link}</p>
+            <a href={row.link} target="_blank" rel="noreferrer">
+              {row.link}
+            </a>
+
+            <h6 className="row-header my-3">
+              <span className="fas fa-link" /> &nbsp; Registration Link
+            </h6>
+            <a href={row.registrationLink} target="_blank" rel="noreferrer">
+              {row.registrationLink}
+            </a>
 
             {row.tags && row.tags.length > 0 ? (
               <div>
-                <h6>
+                <h6 className="row-header my-3">
                   <span className="fas fa-tags" /> Tags &nbsp;
                 </h6>
-                {row.tags.map((tag, index) => (
-                  <div
-                    className="badge rounded-pill bg-dark tag-badge"
-                    key={index}
-                  >
-                    {tag}
-                  </div>
-                ))}
+                <div className="d-flex">
+                  {row.tags.map((tag, index) => (
+                    <div className="tag-badge" key={index}>
+                      #{tag}
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : null}
+
+            <h6 className="row-header">
+              <span className="fas fa-align-left my-2" />
+              &nbsp; Description
+            </h6>
+            <p>{convertToPlain(row.description)}</p>
           </div>
         </div>
       </div>
@@ -265,6 +270,10 @@ const EventList: React.FC = () => {
           );
         }
       });
+  };
+
+  const handleDeletedEventClick = (events: any) => {
+    history("/events/deleted");
   };
 
   return (
@@ -323,7 +332,7 @@ const EventList: React.FC = () => {
             className={`btn btn-sm ${
               selectedTab === "Deleted" ? "btn-info" : "btn-light"
             } btn-rounded shadow-none`}
-            onClick={(e) => handleViewClick(e, "Deleted")}
+            onClick={(e) => handleDeletedEventClick(e)}
           >
             Deleted
           </button>
@@ -366,6 +375,8 @@ const EventList: React.FC = () => {
       </ToolkitProvider>
 
       <AddEvent />
+      <UpdateEvent />
+      <DeleteEvent />
       <EventView />
     </div>
   );
