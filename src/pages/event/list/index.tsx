@@ -42,7 +42,7 @@ const EventList: React.FC = () => {
   useEffect(() => {
     dispatch(getEvents());
   }, [selectedTypeEvents, dispatch]);
-
+  
   // Table column configurations
   const tableColumnData = [
     {
