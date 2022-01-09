@@ -244,8 +244,10 @@ const WebinarList: React.FC = () => {
 			});
 	};
 
-	const handleDeletedWebinarClick = () => {
-		history.push("/webinars/deleted");
+	const handleDeletedWebinarClick = (webinar: any) => {
+		if (webinar) {
+			history.push("/webinars/deleted");
+		}
 	};
 
 	return (
@@ -294,7 +296,7 @@ const WebinarList: React.FC = () => {
 					&nbsp;
 					<button
 						className={`btn btn-sm ${selectedTab === "Deleted" ? "btn-info" : "btn-light"} btn-rounded shadow-none`}
-						onClick={() => handleDeletedWebinarClick()}
+						onClick={(e) => handleDeletedWebinarClick(e)}
 					>
 						Deleted
 					</button>
