@@ -87,7 +87,7 @@ const EventList: React.FC = () => {
 			text: "Last Modified By",
 			headerStyle: { width: "250px" },
 			formatter: (cell: IModifiedBy[]) => {
-				const lastModifiedUser = cell.slice(-1)[0];
+				let lastModifiedUser = cell.slice(-1)[0];
 				return (
 					<div>
 						<span>
